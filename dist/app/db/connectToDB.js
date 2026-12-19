@@ -17,7 +17,15 @@ const connectToDB = () => __awaiter(void 0, void 0, void 0, function* () {
     try {
         // Connect to DB in background (non-blocking) to speed up restarts
         console.info('🔄 Database connection initiated...');
-        yield (0, mongoose_1.connect)(DB_URL);
+        yield (0, mongoose_1.connect)(DB_URL, {
+            // Serverless pool sizing: each warm instance owns its own pool and
+            // Mongoose defaults maxPoolSize to 100, so a few instances can exhaust
+            // the Atlas M0 limit of 500 connections with idle sockets alone.
+            maxPoolSize: 5,
+            minPoolSize: 0,
+            maxIdleTimeMS: 10000,
+            serverSelectionTimeoutMS: 5000,
+        });
         console.info('✅ Database connection established successfully');
     }
     catch (error) {
